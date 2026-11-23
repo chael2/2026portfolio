@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Task Manager | chael2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* == Cyber Shield Purple 테마 군사 작전판 스타일 == */
+    :root {
+      --bg: #05010d;
+      --surface: rgba(14, 7, 31, 0.75);
+      --border: rgba(147, 51, 234, 0.25);
+      --border-glow: rgba(217, 70, 239, 0.45);
+      --primary: #9333ea;
+      --secondary: #d946ef;
+      --accent: #06b6d4;
+      --text: #f3f0ff;
+      --muted: #8c82a6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --r: 12px;
+      --shadow: 0 8px 32px 0 rgba(147, 51, 234, 0.12);
+      --ease: cubic-bezier(.25, .8, .25, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 50%, #0c041c 0%, #05010d 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 40px 20px;
+      overflow-x: hidden;
+    }
+
+    /* 사이버 그리드 효과 */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(147, 51, 234, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(147, 51, 234, 0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--text) 30%, var(--secondary) 70%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .brand::before { content: '['; color: var(--accent); }
+    .brand::after { content: ']'; color: var(--secondary); }
+    
+    .nav-back {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s;
+    }
+    .nav-back:hover {
+      color: var(--secondary);
+      transform: translateX(-4px);
+    }
+
+    .app-title-section {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+    .app-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--secondary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .app-title-section h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .app-title-section h1 span {
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 암호화 키 게이트 (키 미입력 상태 화면) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .shield-gate {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .shield-icon {
+      font-size: 4rem;
+      color: var(--secondary);
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px rgba(217,70,239,0.3);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    .shield-gate p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 450px;
+      margin-left: auto; margin-right: auto;
+    }
+    .gate-input-wrapper {
+      display: flex;
+      max-width: 400px;
+      margin: 0 auto;
+      gap: 10px;
+    }
+    .input-key {
+      flex: 1;
+      background: rgba(10, 4, 25, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      outline: none;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .input-key:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 8px rgba(217,70,239,0.2);
+    }
+    .btn-key {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0 24px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-key:hover {
+      box-shadow: 0 0 12px var(--secondary);
+    }
+
+    /* 통제 대시보드 구조 */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 850px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+    }
+
+    /* 대시보드 통계 바 */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+    .stat-box {
+      background: rgba(14, 7, 31, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    /* 일정 추가 폼 */
+    .todo-form-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .input-field {
+      width: 100%;
+      background: rgba(10, 4, 25, 0.6);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .select-field {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-action {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 0;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+    .btn-action:hover {
+      box-shadow: 0 0 10px var(--secondary);
+    }
+
+    /* 암호화 로그 뷰어 */
+    .encrypt-viewer {
+      background: #070312;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      height: 120px;
+      overflow-y: auto;
+      color: var(--secondary);
+      word-break: break-all;
+    }
+
+    /* 할 일 리스트 */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .list-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-logout:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .todo-list-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .todo-item {
+      background: rgba(147, 51, 234, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      transition: all 0.3s;
+    }
+    .todo-item:hover {
+      border-color: var(--border-glow);
+      transform: translateX(2px);
+    }
+    .todo-item.completed {
+      opacity: 0.55;
+      background: rgba(16, 185, 129, 0.02);
+    }
+
+    .todo-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* 커스텀 체크박스 */
+    .checkbox-container {
+      position: relative;
+      cursor: pointer;
+      display: block;
+      width: 18px; height: 18px;
+    }
+    .checkbox-container input {
+      position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0;
+    }
+    .checkmark {
+      position: absolute; top: 0; left: 0;
+      height: 18px; width: 18px;
+      background-color: transparent;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+    .checkbox-container:hover input ~ .checkmark {
+      border-color: var(--secondary);
+    }
+    .checkbox-container input:checked ~ .checkmark {
+      background-color: var(--success);
+      border-color: var(--success);
+    }
+    .checkmark::after {
+      content: "";
+      position: absolute;
+      display: none;
+    }
+    .checkbox-container input:checked ~ .checkmark::after {
+      display: block;
+    }
+    .checkbox-container .checkmark::after {
+      left: 5px; top: 1px;
+      width: 5px; height: 9px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .todo-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .todo-text {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .todo-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .todo-badge {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+    }
+    .badge-dev { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.2); color: var(--accent); }
+    .badge-sec { background: rgba(217,70,239,0.12); border: 1px solid rgba(217,70,239,0.2); color: var(--secondary); }
+    .badge-ops { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.2); color: var(--warning); }
+    .badge-gen { background: rgba(147,51,234,0.12); border: 1px solid rgba(147,51,234,0.2); color: var(--primary); }
+
+    .urgency-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+    }
+    .urgency-indicator::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+    .urgency-high { color: var(--danger); }
+    .urgency-high::before { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+    .urgency-medium { color: var(--warning); }
+    .urgency-medium::before { background: var(--warning); }
+    .urgency-low { color: var(--success); }
+    .urgency-low::before { background: var(--success); }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: color 0.3s;
+      padding: 6px;
+    }
+    .btn-delete:hover { color: var(--danger); }
+
+    /* 미니 CLI 프롬프트 */
+    .mini-console {
+      background: #070312;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px 20px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      margin-top: 24px;
+      box-shadow: var(--shadow);
+    }
+    .console-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .console-prompt { color: var(--accent); }
+    .console-field {
+      background: none; border: none; outline: none;
+      color: var(--secondary); font-family: inherit; font-size: inherit;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  
+  <!-- 상단 내비게이션 -->
+  <header>
+    <div class="brand">chael2 // Secure Todo</div>
+    <a href="/projects" class="nav-back"><i class="fas fa-arrow-left"></i> Back to Projects</a>
+  </header>
+
+  <!-- 메인 헤드라인 -->
+  <div class="app-title-section">
+    <div class="app-label">Toy Project 2</div>
+    <h1>Secure <span>Task Manager</span></h1>
+  </div>
+
+  <!-- 게이트 쉴드 카드 (인증/키 보안 영역) -->
+  <div class="card shield-gate" id="shieldGateCard">
+    <div class="shield-icon"><i class="fas fa-user-shield"></i></div>
+    <h2 style="font-family:'Syne',sans-serif; font-size:1.35rem; font-weight:800; margin-bottom:8px;">Access Key 입력</h2>
+    <p>할 일 목록은 <strong>Access Key</strong>로 XOR·Base64 난독화해서 브라우저에 저장합니다. Access Key를 입력하면 목록이 열립니다.</p>
+    
+    <div class="gate-input-wrapper">
+      <input type="password" class="input-key" id="accessKeyInput" placeholder="Enter Access Key..." autofocus />
+      <button class="btn-key" id="btnUnlock"><i class="fas fa-unlock"></i> Unlock</button>
+    </div>
+    <div style="font-size:0.75rem; color:var(--muted); margin-top:14px; font-family:'Fira Code',monospace;">[+] 저장 위치: 브라우저 localStorage (XOR·Base64 난독화)</div>
+  </div>
+
+  <!-- 실제 대시보드 내용 (인증 후 잠금 해제됨, 기본 숨김) -->
+  <div id="dashboardContainer" style="display:none;">
+    
+    <!-- 통계 정보 바 -->
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">TOTAL</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statPending" style="color:var(--warning)">0</div>
+        <div class="stat-label">PENDING</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statCompleted" style="color:var(--success)">0</div>
+        <div class="stat-label">COMPLETED</div>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      
+      <!-- 왼쪽 할 일 일정 리스트 카드 -->
+      <div class="card" style="padding:24px 30px;">
+        <div class="list-header">
+          <div class="list-title"><i class="fas fa-clipboard-list" style="color:var(--secondary)"></i> 할 일 목록</div>
+          <button class="btn-logout" id="btnLogout"><i class="fas fa-lock"></i> 잠그기</button>
+        </div>
+
+        <div class="todo-list-wrapper" id="todoListWrapper">
+          <!-- JS 템플릿으로 바인딩됨 -->
+        </div>
+      </div>
+
+      <!-- 오른쪽 임무 추가 & 암호화 로그 뷰어 카드 -->
+      <div style="display:flex; flex-direction:column; gap:24px;">
+        
+        <!-- 일정 추가 카드 -->
+        <div class="card" style="padding:24px 30px;">
+          <div class="list-title" style="margin-bottom:16px;"><i class="fas fa-plus" style="color:var(--accent)"></i> 할 일 추가</div>
+          
+          <div class="todo-form-card">
+            <input type="text" class="input-field" id="todoTextInput" placeholder="할 일을 입력하세요" required />
+            
+            <div class="form-row">
+              <select class="input-field select-field" id="todoCategorySelect">
+                <option value="DEV">DEV (웹 개발 실습)</option>
+                <option value="SEC">SEC (시스템 보안)</option>
+                <option value="OPS">OPS (리눅스 인프라)</option>
+                <option value="GEN">GEN (기타/개인)</option>
+              </select>
+              <select class="input-field select-field" id="todoUrgencySelect">
+                <option value="HIGH">HIGH</option>
+                <option value="MID">MEDIUM</option>
+                <option value="LOW">LOW</option>
+              </select>
+            </div>
+            
+            <input type="date" class="input-field" id="todoDateInput" />
+            
+            <button class="btn-action" id="btnAddTask"><i class="fas fa-shield-halved"></i> 추가</button>
+          </div>
+        </div>
+
+        <!-- 실시간 암호화 패킷 모니터 카드 -->
+        <div class="card" style="padding:24px 30px;">
+          <div class="list-title" style="margin-bottom:10px;"><i class="fas fa-shield-halved" style="color:var(--secondary)"></i> 저장된 값</div>
+          <p style="font-size:0.75rem; color:var(--muted); margin-bottom:14px;">localStorage에 실제로 저장된 난독화 문자열입니다.</p>
+          <div class="encrypt-viewer" id="encryptViewer">
+            [+] 아직 저장된 값이 없습니다.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 미니 CLI 상황판 터미널 -->
+    <div class="mini-console">
+      <div style="color:var(--accent); font-weight:700;">chael2@todo: ~</div>
+      <div style="color:var(--muted); font-size:0.72rem; margin-top:2px;">[add &lt;내용&gt;] [del &lt;번호&gt;] [clear] 명령어로도 할 일을 관리할 수 있습니다.</div>
+      <div class="console-input-row">
+        <span class="console-prompt">todo-shell $</span>
+        <input type="text" class="console-field" id="consoleInput" placeholder="명령어 입력 (예: add 과제 제출)" />
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="/toys/secure-todo.js"></script>
+</body>
+</html>

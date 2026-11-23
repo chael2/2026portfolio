@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* 다크 테마: <html data-theme="dark"> 일 때 dark: 접두사 사용 가능 (기본은 라이트) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── 1) 색상 값 (다크 기본 / 라이트) ─────────────────────────────── */
+:root {
+  --bg: #fbfbf9;
+  --surface: #ffffff;
+  --surface-strong: rgb(251 251 249 / 0.92);
+  --surface-2: #f2f2ee;
+  --line: #e4e3de;
+  --line-strong: #c9c7bf;
+  --ink: #1c1c1a;
+  --muted: #6b6a63;
+  --terminal: #161615;
+  --c-primary: #1d5c45;
+  --c-secondary: #1d5c45;
+  --c-accent: #1d5c45;
+  --c-warn: #9a5b12;
+  --c-ok: #1d6b40;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #131312;
+  --surface: #1a1a19;
+  --surface-strong: rgb(19 19 18 / 0.92);
+  --surface-2: #20201f;
+  --line: #2b2b29;
+  --line-strong: #43423e;
+  --ink: #ebeae6;
+  --muted: #9d9c95;
+  --terminal: #0e0e0d;
+  --c-primary: #7cc4a1;
+  --c-secondary: #7cc4a1;
+  --c-accent: #7cc4a1;
+  --c-warn: #e0b067;
+  --c-ok: #7cc4a1;
+  color-scheme: dark;
+}
+
+/* ── 2) Tailwind 토큰: bg-canvas, bg-surface, text-ink, text-muted, border-line, text-secondary ... ── */
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-terminal: var(--terminal);
+
+  --color-primary: var(--c-primary);
+  --color-secondary: var(--c-secondary);
+  --color-accent: var(--c-accent);
+  --color-gold: var(--c-warn);
+  --color-success: var(--c-ok);
+
+  --font-display: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Pretendard Variable", monospace;
+
+  --radius-card: 10px;
+
+  --animate-blink: blink 1s steps(1) infinite;
+  --animate-fade-up: none;
+
+  @keyframes blink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* ── 3) 기본 스타일 ─────────────────────────────────────────── */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; line-height: 1.35; }
+  p { text-wrap: pretty; }
+  ::selection { background: color-mix(in oklab, var(--c-primary) 22%, transparent); }
+  :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; border-radius: 4px; }
+}
+
+/* ── 4) 재사용 클래스: 장식 없이 선과 여백으로만 구분 ───────────── */
+@layer components {
+  .scan-line { display: none; }
+
+  /* 본문 링크: 밑줄로 링크임을 드러냄 */
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s, color 0.15s;
+  }
+  .link:hover { color: var(--c-primary); text-decoration-color: currentColor; }
+
+  /* 예전 카드 클래스: 얇은 테두리 상자로 단순화 (다른 페이지 호환용) */
+  .glow-card {
+    display: block;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color 0.15s;
+  }
+  a.glow-card:hover { border-color: var(--line-strong); }
+
+  .btn {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { color: var(--bg); background: var(--ink); }
+  .btn-primary:hover { background: color-mix(in oklab, var(--ink) 85%, var(--bg)); }
+  .btn-ghost { color: var(--ink); border: 1px solid var(--line-strong); background: transparent; }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn-danger { color: #b42318; border: 1px solid color-mix(in oklab, #b42318 40%, transparent); }
+  .btn-danger:hover { background: color-mix(in oklab, #b42318 8%, transparent); }
+  .btn-sm { min-height: 34px; padding: 0 12px; font-size: 0.8rem; border-radius: 7px; }
+
+  .logo { font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+
+  .gradient-text, .accent-text { color: inherit; }
+
+  /* 작은 소제목 */
+  .section-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .section-title { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+  .section-title span { color: inherit; }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .icon-box {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    padding: 10px 12px;
+    color: var(--ink);
+    font-size: 16px; /* iOS 입력 시 자동 확대 방지 */
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field::placeholder { color: var(--muted); }
+  .field:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-primary) 18%, transparent); }
+
+  /* 예전 스크롤 등장 효과는 제거: 항상 보이게 */
+  .reveal { opacity: 1; }
+
+  .terminal-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.15) transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
