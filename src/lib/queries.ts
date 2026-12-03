@@ -3,8 +3,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connectDB, hasDB } from "./db";
 import { Project } from "@/models/Project";
 import { Skill } from "@/models/Skill";
-import { TeamMember } from "@/models/TeamMember";
-import { Timeline } from "@/models/Timeline";
 import { Profile } from "@/models/Profile";
 import { Post } from "@/models/Post";
 import { Guestbook } from "@/models/Guestbook";
@@ -12,8 +10,6 @@ import {
   profileSeed,
   projectsSeed,
   skillsSeed,
-  teamSeed,
-  timelineSeed,
   postsSeed,
   type ProjectSeed,
 } from "@/data/seed-data";
@@ -22,8 +18,6 @@ import {
 export type ProfileData = typeof profileSeed;
 export type ProjectItem = ProjectSeed & { id: string };
 export type SkillItem = (typeof skillsSeed)[number] & { id: string };
-export type TeamMemberItem = (typeof teamSeed)[number] & { id: string };
-export type TimelineItem = (typeof timelineSeed)[number] & { id: string };
 export type PostItem = (typeof postsSeed)[number] & { id: string };
 export type GuestbookItem = { id: string; name: string; message: string; createdAt: string };
 
@@ -103,26 +97,6 @@ export async function getSkills(): Promise<SkillItem[]> {
     "skills",
     async () => plain<SkillItem>(await Skill.find().sort({ order: 1 }).lean()),
     withId(skillsSeed, (s) => s.name),
-  );
-}
-
-export async function getTeamMembers(): Promise<TeamMemberItem[]> {
-  "use cache";
-  cacheTag("team");
-  return readOrSeed(
-    "team",
-    async () => plain<TeamMemberItem>(await TeamMember.find().sort({ order: 1 }).lean()),
-    withId(teamSeed, (m) => m.name),
-  );
-}
-
-export async function getTimeline(): Promise<TimelineItem[]> {
-  "use cache";
-  cacheTag("timeline");
-  return readOrSeed(
-    "timeline",
-    async () => plain<TimelineItem>(await Timeline.find().sort({ step: 1 }).lean()),
-    withId(timelineSeed, (t) => t.step),
   );
 }
 

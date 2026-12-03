@@ -9,7 +9,6 @@
   const secureCodingToggle = document.getElementById('secureCodingToggle');
   const switchTitle = document.getElementById('switchTitle');
   const switchDesc = document.getElementById('switchDesc');
-  const statusIndicator = document.getElementById('statusIndicator');
   const statusDot = document.getElementById('statusDot');
   const statusLabel = document.getElementById('statusLabel');
   const usernameInput = document.getElementById('usernameInput');

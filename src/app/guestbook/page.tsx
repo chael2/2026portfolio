@@ -45,7 +45,7 @@ const fmt = new Intl.DateTimeFormat("ko-KR", {
 async function GuestbookList() {
   await connection();
   if (!hasDB()) {
-    return <p className="font-mono text-sm text-gold">DB가 연결되지 않았습니다. .env.local에 MONGODB_URI를 설정하면 방명록이 동작합니다.</p>;
+    return <p className="font-mono text-sm text-gold">방명록을 잠시 사용할 수 없습니다.</p>;
   }
   let entries: Awaited<ReturnType<typeof getGuestbook>> = [];
   try {

@@ -25,6 +25,7 @@ export type ProjectSeed = {
   githubUrl?: string;
   deployUrl?: string;
   highlights?: string[];
+  limitations?: string; // 상세 페이지 하단에 표시하는 한계 한 줄
   isCurrentCourse?: boolean;
   isTeamFeature?: boolean;
   featured?: boolean; // 프로젝트 페이지 '대표 프로젝트' 섹션에 표시
@@ -80,26 +81,29 @@ export const projectsSeed: ProjectSeed[] = [
     title: "SecureGuard",
     badge: "웹서버보안프로그래밍 · Team 넥스트레벨",
     summary:
-      "OWASP Top 10:2025를 12개 미션으로 실습하는 교육용 보안 워게임 사이트. 모든 실습은 실제 공격이 아닌 규칙 기반 시뮬레이션입니다.",
+      "OWASP Top 10:2025를 직접 공격하고 방어해 보는 워게임. 13개 미션 모두 입력값을 실제로 실행해 판정합니다(실제 엔진 8개, 모델링 5개).",
     category: "security",
     kind: "team",
-    stack: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Auth.js", "Vercel"],
+    stack: ["Next.js 16", "React 19", "TypeScript", "MongoDB", "Mongoose", "Auth.js", "sql.js (SQLite)", "mingo", "Vercel", "Render"],
     icon: "shield",
-    period: "2026.10 – 2026.11",
-    role: "팀장 · 정기 회의 운영, 회의록·진척사항 보고서 작성, 기말 단계 코드 구현, 저장소·배포 관리 (중간 버전 코드는 김정은, 기능 기획은 남유진·박다혜 팀원)",
+    period: "2026.10 – 2026.12",
+    role: "팀장 · 정기 회의 운영, 회의록·진척사항 보고서 작성, 기말 단계 코드 구현, 저장소·배포 관리",
     contributions: [
-      "중간 버전을 워게임 구조(미션, FLAG, 힌트, 점수, 리포트)로 개편",
-      "이해하기 → 실습하기 → 결과 관찰하기 → 방어하기 → FLAG 제출의 5단계 학습 흐름을 12개 미션 전체에 적용",
-      "학습 도구에 맞게 UI를 다시 설계하고 모바일 화면 대응",
-      "FLAG 제출 API에 서버 검증, 1분 8회 제한, 형식·크기·미션 ID 입력 검증 적용",
-      "자동 테스트 61개와 운영 빌드 대상 API 테스트 5개 작성, TypeScript·ESLint·빌드 통과",
+      "중간 버전을 워게임 구조(미션, FLAG, 힌트, 점수, 리포트)로 개편하고, 5단계 학습 흐름과 UI 재설계 적용",
+      "미션을 DB 기반으로 옮기고 사용자별 무작위 FLAG 설계·구현",
+      "13개 미션을 입력 실행형 샌드박스로 전환 (SQL은 sql.js, NoSQL은 mingo, XSS는 격리 iframe, 해시 대입, HMAC, 동시 요청 경쟁 상태 등)",
+      "방어 참여 기능(대책 선택, 코드 직접 수정, 3종 검증)과 점수 보너스·칭호 구현",
+      "요청 제한 카운터를 MongoDB TTL로 서버 간 공유, 로그인 제한(IP+계정 10분 8회, IP 10분 60회)",
+      "존재하지 않는 계정도 같은 응답 시간(더미 bcrypt), 이름 마스킹, 오류 로그, /api/health, 보안 헤더, 취약 의존성 0건",
+      "인젝션 payload 19종을 실제 API에 보내 모두 거절 확인, SQL 샌드박스 탈출 10종 차단 확인, 단위 테스트 106개 + e2e 15개 통과",
+      "중간 보고서·발표 자료 점검, 팀원 코드 병합과 배포 관리",
     ],
     troubleshooting: [
       {
         problem: "FLAG가 클라이언트에 노출될 위험",
         cause: "미션 정답을 화면 코드에 두면 브라우저에서 번들을 열어 FLAG를 바로 찾을 수 있음",
-        solution: "FLAG를 서버 전용 모듈에만 두고, 시뮬레이션 공격이 성공했을 때만 서버가 반환. 제출도 서버 API에서 검증",
-        learned: "클라이언트 코드에 FLAG 문자열이 없는지 테스트로 확인해, 구조를 바꿔도 다시 새지 않게 함",
+        solution: "미션과 FLAG를 DB로 옮겨 코드에 정답이 없게 하고, 사용자별 무작위 FLAG를 서버에서 검증",
+        learned: "정답은 서버에만 두고, 클라이언트에는 결과만 보내야 함",
       },
       {
         problem: "게스트 사용자의 점수 조작 위험",
@@ -111,15 +115,31 @@ export const projectsSeed: ProjectSeed[] = [
         cause: "같은 FLAG를 여러 번 또는 동시에 제출하면 점수가 중복 반영될 수 있음",
         solution: "MongoDB 원자적 업데이트로 미션별 최고 점수만 반영",
       },
+      {
+        problem: "요청 제한이 서버리스 인스턴스마다 따로 세지는 문제",
+        cause: "메모리 카운터는 인스턴스 사이에 공유되지 않아 요청을 나눠 보내면 우회 가능",
+        solution: "MongoDB TTL 컬렉션에 카운터를 두고 메모리 카운터와 함께 사용. 클라이언트 IP는 Vercel 헤더 기준으로 판정해 헤더 위조를 막음",
+        learned: "서버리스에서는 메모리 상태가 공유되지 않는다는 전제로 설계해야 함",
+      },
+      {
+        problem: "공격 입력을 실제로 실행할 때 서버·DB가 위험해지는 문제",
+        cause: "학습자의 SQL·코드 입력을 그대로 실행하는 구조",
+        solution: "일회용 가짜 데이터가 든 메모리 SQLite에서만 실행, 위험 함수 차단, 큰 쿼리 제한, 실제 DB와 분리. 인젝션 19종·샌드박스 탈출 10종으로 검증",
+        learned: "실제 실행형 실습은 실행 환경을 격리하고, 막았는지 공격으로 직접 확인해야 함",
+      },
     ],
     githubUrl: "https://github.com/chael2/SecureGuard",
-    deployUrl: "https://guarddemo.vercel.app/",
+    deployUrl: "https://secure-guard-sigma.vercel.app/",
     highlights: [
-      "12개 미션: 입력값 검증, 출력값 처리, 요청 검증, 인증 및 세션, 권한 관리, 서버 설정, 패키지 신뢰, 암호화 및 전송, 업무 로직, 데이터 무결성, 로깅 및 경보, 예외 처리",
-      "미션마다 5단계 학습 흐름과 FLAG 제출",
-      "3단계 힌트(사용 시 감점), 미션별 최고 점수 기록(총 1550점), 대시보드·학습 리포트",
-      "진도 저장: 로그인 사용자는 MongoDB, 게스트는 브라우저",
+      "13개 미션: 미션 데이터는 MongoDB에 저장, 관리자 페이지에서 수정",
+      "사용자별 무작위 FLAG(SG{접두어_16자리 hex}), 서버에서 제출 검증",
+      "샌드박스 실행: 실제 엔진 8개(접근 제어, 인젝션, NoSQL, XSS, 설계, 인증, 무결성, 예외 처리), 모델링 판정 5개(CSRF, 설정, 공급망, 암호, 로깅)",
+      "참여형 방어: 대책 선택과 코드 직접 수정(4개 미션), 내 공격·변형 공격·정상 요청 3종 검증",
+      "점수: 방어 보너스(+10, 코드 수정 +15), 힌트 미사용 +10%, 최대 2299점, 랭킹·칭호",
+      "Render 별도 실습 서버 3종(SQL, XSS, CSRF 2서버). 점수·FLAG는 이 서버에 의존하지 않음",
     ],
+    limitations:
+      "5개 미션은 모델링 판정이고, FLAG는 사용자별이지만 시나리오 데이터는 모두 같습니다. Render 무료 서버는 잠들면 첫 접속이 느립니다. 다음 과제: 계정 삭제, 이메일 인증.",
     featured: true,
     isCurrentCourse: true,
     isTeamFeature: true,
@@ -165,10 +185,24 @@ export const projectsSeed: ProjectSeed[] = [
     order: 2,
   },
   {
+    slug: "portfolio-2026",
+    title: "Chael2's Portfolio (2026)",
+    badge: "Portfolio · 현재 사이트",
+    summary: "지금 보고 있는 포트폴리오 사이트. Next.js와 MongoDB로 만들었습니다.",
+    category: "web",
+    kind: "personal",
+    stack: ["Next.js", "MongoDB", "Tailwind CSS", "Vercel"],
+    icon: "next",
+    githubUrl: "https://github.com/chael2/2026portfolio",
+    deployUrl: "https://2026portfolio-silk.vercel.app/",
+    showOnGithub: true,
+    order: 3,
+  },
+  {
     slug: "portfolio-nextjs",
-    title: "Chael2's Portfolio (Next.js + MongoDB)",
-    badge: "웹서버프로그래밍",
-    summary: "Next.js와 MongoDB로 다시 만든 개인 포트폴리오.",
+    title: "Chael2's Portfolio (중간, Next.js)",
+    badge: "웹서버프로그래밍 · 중간",
+    summary: "Next.js와 MongoDB로 다시 만든 중간 과제 포트폴리오 (현재 사이트의 이전 버전).",
     category: "web",
     kind: "assignment",
     stack: ["Next.js", "MongoDB", "Tailwind CSS", "Vercel"],
@@ -176,7 +210,7 @@ export const projectsSeed: ProjectSeed[] = [
     githubUrl: "https://github.com/chael2/webserver-mid-portfolio",
     deployUrl: "https://webserver-mid-portfolio.vercel.app/",
     showOnGithub: true,
-    order: 2,
+    order: 4,
   },
   {
     slug: "web-pedia-final",
@@ -190,7 +224,7 @@ export const projectsSeed: ProjectSeed[] = [
     githubUrl: "https://github.com/chael2/web-fin-team",
     deployUrl: "https://web-fin-team.vercel.app/",
     showOnGithub: true,
-    order: 4,
+    order: 5,
   },
   {
     slug: "web-pedia-mid",
@@ -204,7 +238,7 @@ export const projectsSeed: ProjectSeed[] = [
     githubUrl: "https://github.com/chael2/web-mid-team",
     deployUrl: "https://web-mid-team.vercel.app/",
     showOnGithub: true,
-    order: 5,
+    order: 6,
   },
   {
     slug: "portfolio-final",
@@ -218,7 +252,7 @@ export const projectsSeed: ProjectSeed[] = [
     githubUrl: "https://github.com/chael2/web-fin-portfolio",
     deployUrl: "https://chael2-fin-portfolio.vercel.app/",
     showOnGithub: true,
-    order: 6,
+    order: 7,
   },
   {
     slug: "portfolio-mid",
@@ -232,7 +266,7 @@ export const projectsSeed: ProjectSeed[] = [
     githubUrl: "https://github.com/chael2/web-mid-portfolio",
     deployUrl: "https://web-mid-portfolio.vercel.app/",
     showOnGithub: true,
-    order: 7,
+    order: 8,
   },
   {
     slug: "web-programming-demo",
@@ -246,7 +280,7 @@ export const projectsSeed: ProjectSeed[] = [
     githubUrl: "https://github.com/chael2/hcj1",
     deployUrl: "https://hcj1-five.vercel.app/",
     showOnGithub: true,
-    order: 8,
+    order: 9,
   },
   {
     slug: "sql-sandbox",
@@ -257,9 +291,8 @@ export const projectsSeed: ProjectSeed[] = [
     kind: "personal",
     stack: ["HTML", "CSS", "JavaScript"],
     icon: "terminal",
-    githubUrl: "https://github.com/chael2/sql-sandbox",
     deployUrl: "/toys/sql-sandbox.html",
-    order: 9,
+    order: 10,
   },
   {
     slug: "secure-todo",
@@ -270,9 +303,8 @@ export const projectsSeed: ProjectSeed[] = [
     kind: "personal",
     stack: ["HTML", "CSS", "JavaScript"],
     icon: "key",
-    githubUrl: "https://github.com/chael2/secure-todo",
     deployUrl: "/toys/secure-todo.html",
-    order: 10,
+    order: 11,
   },
   {
     slug: "arduino-switch",
@@ -283,8 +315,7 @@ export const projectsSeed: ProjectSeed[] = [
     kind: "team",
     stack: ["C++", "Arduino"],
     icon: "chip",
-    githubUrl: "https://github.com/SCProject-Tech/Arduino",
-    order: 11,
+    order: 12,
   },
   {
     slug: "codeup-java",
@@ -297,66 +328,7 @@ export const projectsSeed: ProjectSeed[] = [
     icon: "java",
     githubUrl: "https://github.com/chael2/codeup_java",
     showOnGithub: true,
-    order: 12,
-  },
-];
-
-/** 현재 팀 프로젝트(OWASP Top 10 시연 사이트) 팀원 — 학번 등 개인정보는 넣지 않음 */
-export const teamSeed = [
-  {
-    name: "함유진",
-    role: "팀장",
-    color: "#b3a6ff",
-    githubUrl: "https://github.com/chael2",
-    blogUrl: "https://chael2.tistory.com/",
-    portfolioUrl: "/",
-    order: 0,
-  },
-  {
-    name: "김정은",
-    role: "팀원",
-    color: "#7fd4c4",
-    githubUrl: "https://github.com/kimjungeunn",
-    order: 1,
-  },
-  {
-    name: "남유진",
-    role: "팀원",
-    color: "#9bb7ff",
-    githubUrl: "https://github.com/yoojin33",
-    blogUrl: "https://blog.naver.com/quarter0330",
-    portfolioUrl: "https://nyj-final.vercel.app/",
-    order: 2,
-  },
-  {
-    name: "박다혜",
-    role: "팀원",
-    color: "#e2b866",
-    order: 3,
-  },
-];
-
-/** 이력 정보: 현재 팀 프로젝트 개발 과정 (진행 상황에 맞게 수정하세요) */
-export const timelineSeed = [
-  {
-    step: 1,
-    title: "기획 & 설계",
-    description: "주제 선정과 역할 분담",
-  },
-  {
-    step: 2,
-    title: "취약점 실습 페이지 구현",
-    description: "SQL Injection, XSS 등 취약점 체험 페이지",
-  },
-  {
-    step: 3,
-    title: "방어 로직 적용",
-    description: "취약한 코드와 방어 코드 비교",
-  },
-  {
-    step: 4,
-    title: "배포",
-    description: "Vercel 배포와 시연 환경 구성",
+    order: 13,
   },
 ];
 

@@ -105,6 +105,12 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
           </div>
         </Section>
       )}
+
+      {p.limitations && (
+        <p className="mt-12 border-t border-line pt-5 text-sm leading-relaxed text-muted">
+          <span className="font-semibold text-accent">한계</span> · {p.limitations}
+        </p>
+      )}
     </article>
   );
 }

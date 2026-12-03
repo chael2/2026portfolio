@@ -13,6 +13,7 @@ const ProjectSchema = new Schema(
     githubUrl: String, // GitHub 저장소 주소
     deployUrl: String, // 실제 배포 주소
     highlights: { type: [String], default: [] }, // 주요 기능 목록
+    limitations: String, // 상세 페이지 하단 한계 한 줄
     period: String,
     role: String, // 본인 역할
     contributions: { type: [String], default: [] }, // 본인이 직접 한 일

@@ -27,7 +27,7 @@ async function LoginGate() {
   await connection(); // 항상 요청 시점에 실행 (빌드 때 미리 만들지 않음)
   if (await getSession()) redirect("/admin");
   if (!isAuthConfigured()) {
-    return <p className="text-sm text-gold">관리자 계정이 설정되지 않았습니다. README의 &quot;관리자 로그인 설정&quot;을 참고하세요.</p>;
+    return <p className="text-sm text-gold">관리자 로그인이 아직 설정되지 않았습니다.</p>;
   }
   return <LoginForm />;
 }

@@ -129,7 +129,7 @@
     // 특수문자 및 공백 보호를 위해 가볍게 Base64 인코딩/디코딩 변조
     try {
       return btoa(unescape(encodeURIComponent(output)));
-    } catch(e) {
+    } catch {
       // 오류 상황 시 역변환
       return btoa(output);
     }
@@ -148,7 +148,7 @@
       `;
     }
 
-    todoItems.forEach((task, idx) => {
+    todoItems.forEach((task) => {
       if (task.completed) completed++;
 
       const item = document.createElement('div');
