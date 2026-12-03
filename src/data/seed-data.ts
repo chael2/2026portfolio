@@ -50,6 +50,13 @@ export const profileSeed = {
     { label: "시스템 보안 (Linux)", icon: "linux" },
     { label: "시큐어 코딩", icon: "code" },
   ],
+  // 프로필 사진: public/ 폴더에 넣은 파일 경로 (예: "/profile.jpg"). 비우면 이름 첫 글자가 표시됩니다.
+  photo: "/profile.jpg",
+  certifications: [{ name: "네트워크관리사 2급" }, { name: "2종 보통 운전면허" }] as {
+    name: string;
+    issuer?: string; // 발급 기관 (선택)
+    date?: string; // 취득일, 예: "2026.05" (선택)
+  }[],
   links: {
     github: "https://github.com/chael2",
     blog: "https://chael2.tistory.com/",

@@ -11,6 +11,8 @@ const ProfileSchema = new Schema({
   about: String,
   typingWords: { type: [String], default: [] },
   fields: { type: [{ label: String, icon: String }], default: [] },
+  photo: String, // public/ 안의 이미지 경로
+  certifications: { type: [{ name: String, issuer: String, date: String }], default: [] },
   links: { github: String, blog: String, email: String },
   blogTitle: String,
   blogDescription: String,

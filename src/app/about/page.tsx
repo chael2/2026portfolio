@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
@@ -23,9 +24,21 @@ export default async function AboutPage() {
         {/* 좌측: 프로필 (PC에서는 스크롤 시 고정) */}
         <aside className="space-y-6 lg:sticky lg:top-20">
           <div className="glow-card p-6">
-            <div className="grid size-16 place-items-center rounded-full border border-line bg-surface-2 text-2xl font-bold" aria-hidden>
-              {profile.name.slice(0, 1)}
-            </div>
+            {profile.photo ? (
+              <Image
+                src={profile.photo}
+                alt={`${profile.name} 프로필 사진`}
+                width={192}
+                height={192}
+                quality={90}
+                priority
+                className="size-24 rounded-full border border-line object-cover"
+              />
+            ) : (
+              <div className="grid size-24 place-items-center rounded-full border border-line bg-surface-2 text-3xl font-bold" aria-hidden>
+                {profile.name.slice(0, 1)}
+              </div>
+            )}
             <h2 className="mt-4 text-xl font-bold">{profile.name}</h2>
             <p className="mt-0.5 text-sm text-muted">
               {profile.headline} · {profile.handle}
@@ -50,6 +63,22 @@ export default async function AboutPage() {
               ))}
             </ul>
           </div>
+
+          {profile.certifications?.length > 0 && (
+            <div className="glow-card p-6">
+              <h2 className="section-label">Certificates</h2>
+              <ul className="mt-3 space-y-2.5">
+                {profile.certifications.map((c) => (
+                  <li key={c.name} className="text-[15px]">
+                    {c.name}
+                    {(c.issuer || c.date) && (
+                      <span className="block text-sm text-muted">{[c.issuer, c.date].filter(Boolean).join(" · ")}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </aside>
 
         {/* 우측: 소개 + 기술 스택 */}

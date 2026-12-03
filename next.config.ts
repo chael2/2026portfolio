@@ -43,6 +43,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false, // X-Powered-By: Next.js 헤더 제거
+  images: { qualities: [75, 90] }, // 프로필 사진은 quality 90으로 제공
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
